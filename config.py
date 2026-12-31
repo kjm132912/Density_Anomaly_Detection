@@ -1,0 +1,17 @@
+"""프로젝트 공통 설정."""
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+MALL_ZIP = ROOT / "data/mall/mall_dataset.zip"
+CROHD_ZIP = ROOT / "data/crohd/HT21.zip"
+AIHUB_DIR = ROOT / "data/aihub/71368"
+EVAL_DIR = ROOT / "data/eval"      # 비교용으로 골라낸 이미지와 정답
+RESULTS_DIR = ROOT / "results"     # 모델별 예측 결과
+
+SAMPLES_PER_DATASET = 100
+AIHUB_LEVELS = ((0, 12), (13, 49), (50, 9999))   # AI Hub 71368의 Low, Mid, High 인원 기준
+AIHUB_PER_LEVEL = 100
+AIHUB_TEST_EVERY = 5   # 영상 5개 중 1개는 최종 시험용으로 떼어 두고 비교·학습에 쓰지 않음
+DENSE_COUNT = 50   # 이 인원 이상이면 밀집 장면 (AI Hub 71368의 High 기준)
+GRID = 4           # 구역별 오차를 잴 때 화면을 GRID x GRID로 나눔
+WARMUP = 5         # 속도 측정 전에 미리 돌리는 횟수
