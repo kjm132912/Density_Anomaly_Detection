@@ -15,3 +15,9 @@ AIHUB_TEST_EVERY = 5   # 영상 5개 중 1개는 최종 시험용으로 떼어 �
 DENSE_COUNT = 50   # 이 인원 이상이면 밀집 장면 (AI Hub 71368의 High 기준)
 GRID = 4           # 구역별 오차를 잴 때 화면을 GRID x GRID로 나눔
 WARMUP = 5         # 속도 측정 전에 미리 돌리는 횟수
+
+FINETUNE_DIR = ROOT / "data/finetune/aihub"   # 미세조정용 이미지와 정답
+FINETUNE_VAL_EVERY = 5      # 최종 시험용을 뺀 영상 5개 중 1개는 검증용
+# 학습·검증 장수는 NWPU와 같게 맞춘다. 두 모델의 공식 학습 코드가 이 장수가 아니면 멈춘다
+FINETUNE_SIZES = {"train": 3109, "val": 500, "test": 500}
+FINETUNE_LONG_SIDE = 1280   # 1차 비교에서 두 모델 모두 원본보다 1280 이하가 더 정확했음
