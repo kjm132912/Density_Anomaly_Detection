@@ -14,3 +14,6 @@ __pycache__/
 
 # 모델 비교 결과
 results/
+
+# 에디터 개인 설정
+.vscode/
