@@ -111,6 +111,7 @@ docs/개발기록.md
   - 만들기(최초 1회): `conda create -n DAD python=3.11`
   - 켜기: `conda activate DAD`
 - 실행, 테스트, 패키지 설치는 모두 `DAD`에서 한다. `base`나 다른 환경에 설치하지 않는다.
+  - 예외: 모델 비교를 할 때만 `DAD`를 복사한 `DAD_모델이름` 환경을 쓴다(예: `DAD_apgcc`). 모델용 패키지는 여기에 설치한다. 최종 시연은 `DAD`에서 한다.
 - 비밀값은 프로젝트 루트 `.env`에 둔다. 배포용 예시는 `.env.example`.
 - 명령어 예시는 (PowerShell / bash) 기준으로 쓴다.
 
