@@ -9,7 +9,7 @@ import torch.nn.functional as F
 from counting.runner import run
 
 THRESHOLD = 0.5   # 두 모델의 공식 설정값
-LONG_SIDES = (None, 1280, 960)   # 입력 이미지의 긴 변. None은 원본 크기
+LONG_SIDES = (None, 1280, 960, 640)   # 입력 이미지의 긴 변. None은 원본 크기
 MEAN = np.array([0.485, 0.456, 0.406], np.float32)
 STD = np.array([0.229, 0.224, 0.225], np.float32)
 
