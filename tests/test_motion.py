@@ -2,7 +2,9 @@ import cv2
 import numpy as np
 import pytest
 
+import config
 from motion.compare import errors, read_tracks
+from motion.features import FEATURES, zone_features
 from motion.flow import METHODS, make_flow, velocity
 
 
@@ -32,3 +34,27 @@ def test_오차_계산():
     assert result["angle"] == pytest.approx([90, 0, 0])      # 거의 멈춘 사람은 방향을 재지 않는다
     assert result["head"] == pytest.approx([30 * 2**0.5, 0, 30, 0])
     assert result["zone"] == pytest.approx([10])             # 평균 (30, 10)과 (30, 0)의 차이, 1명 구역은 제외
+
+
+def test_구역별_특징():
+    speed = np.zeros((80, 80, 2), np.float32)
+    density = np.zeros((40, 40))   # 구역 하나가 10x10칸, 속도 지도에서는 20x20
+    density[2, 2] = density[2, 7] = 2          # 구역 0: 모두 오른쪽으로 30
+    speed[:20, :20] = (30, 0)
+    density[2, 12] = density[2, 17] = 2        # 구역 1: 절반은 아래로, 절반은 위로 30
+    speed[:20, 20:30], speed[:20, 30:40] = (0, 30), (0, -30)
+    density[2, 22] = 2                         # 구역 2: 두 명은 멈춰 있고, 사람 없는 옆 칸만 빠르게 움직임
+    speed[:20, 50:60] = (500, 0)
+    density[2, 32] = 0.1                       # 구역 3: 사람이 거의 없음
+    rows = [dict(zip(FEATURES, row)) for row in zone_features(speed, density)]
+    assert len(rows) == config.GRID ** 2
+    assert rows[0] == pytest.approx({"people": 4, "speed": 30, "direction": 0, "spread": 0, "coherence": 1})
+    assert [rows[1][k] for k in ("people", "speed", "spread", "coherence")] == pytest.approx([4, 30, 30, 0])
+    assert rows[2]["people"] == 2 and rows[2]["speed"] == 0 and np.isnan(rows[2]["coherence"])
+    assert rows[3]["people"] == pytest.approx(0.1) and np.isnan(rows[3]["speed"])
+
+
+def test_방향은_아래가_90도다():
+    speed = np.zeros((40, 40, 2), np.float32)
+    speed[..., 1] = 10
+    assert zone_features(speed, np.ones((40, 40)))[:, 2] == pytest.approx([90] * config.GRID ** 2)
