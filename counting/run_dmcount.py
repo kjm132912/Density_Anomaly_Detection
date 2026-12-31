@@ -18,7 +18,9 @@ from models import vgg19  # noqa: E402  DM-Count 저장소의 models.py
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 model = vgg19()   # 처음 실행할 때 ImageNet VGG19 가중치를 내려받는다
-model.load_state_dict(torch.load(REPO / "pretrained_models/model_qnrf.pth", map_location=device))
+weights = REPO / "pretrained_models/model_qnrf.pth"
+# 옛 저장 형식이라 weights_only=False가 필요하다. 파일 안의 코드가 실행될 수 있으므로 공식 배포 파일만 쓴다.
+model.load_state_dict(torch.load(weights, map_location=device, weights_only=False))
 model.to(device).eval()
 
 # 공식 test.py와 같은 ImageNet 정규화
