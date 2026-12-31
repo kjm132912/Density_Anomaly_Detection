@@ -8,6 +8,7 @@ import pytest
 import config
 from counting.dataset import (is_test_video, parse_aihub_points, parse_crohd_gt, pick_across_videos, pick_evenly,
                               read_aihub, save_samples, video_name)
+from counting.run_yolo26n import top_centers
 from counting.runner import run
 from counting.score import grid_counts, score, summarize, to_table
 
@@ -121,3 +122,9 @@ def test_영상_이름을_영문으로_바꾼다():
     assert video_name("VL_1.CCTV_2.망원시장_1.Outdoor_서울망원시장001(60)_json.zip") == "mangwon001"
     videos = [f"v{i}" for i in range(10)]
     assert [v for v in videos if is_test_video(v, videos)] == ["v0", "v5"]
+
+
+def test_전신_상자는_위쪽_가운데를_점으로_쓴다():
+    boxes = np.array([[10.0, 20.0, 30.0, 80.0]])
+    assert top_centers(boxes).tolist() == [[20, 20]]
+    assert top_centers(np.empty((0, 4))).shape == (0, 2)
