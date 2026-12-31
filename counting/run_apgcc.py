@@ -7,18 +7,12 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
-import cv2
-import numpy as np
 import torch
-import torch.nn.functional as F
 import yaml
 
-from counting.runner import run
+from counting.point_model import run_all_sizes
 
 APGCC_DIR = Path.home() / "models/APGCC/apgcc"
-THRESHOLD = 0.5   # 공식 설정값
-MEAN = np.array([0.485, 0.456, 0.406], np.float32)
-STD = np.array([0.229, 0.224, 0.225], np.float32)
 
 
 def load_model() -> torch.nn.Module:
@@ -37,19 +31,5 @@ def load_model() -> torch.nn.Module:
     return model.cuda().eval()
 
 
-@torch.inference_mode()
-def predict(image: np.ndarray) -> np.ndarray:
-    """머리 점 (N, 2)를 원본 이미지 좌표로 돌려준다."""
-    rgb = (cv2.cvtColor(image, cv2.COLOR_BGR2RGB).astype(np.float32) / 255 - MEAN) / STD
-    tensor = torch.from_numpy(rgb).permute(2, 0, 1)[None].cuda()
-    height, width = image.shape[:2]
-    tensor = F.pad(tensor, (0, -width % 128, 0, -height % 128))   # 공식 방식: 오른쪽·아래를 채워 128 배수로
-    output = model(tensor)
-    scores = output["pred_logits"].softmax(-1)[0, :, 1]
-    return output["pred_points"][0][scores > THRESHOLD].cpu().numpy()
-
-
 if __name__ == "__main__":
-    model = load_model()
-    for dataset in sys.argv[1:]:
-        run("APGCC", dataset, "points", predict)
+    run_all_sizes("APGCC", load_model(), sys.argv[1:])
