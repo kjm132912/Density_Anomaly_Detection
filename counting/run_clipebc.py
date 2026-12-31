@@ -1,11 +1,14 @@
 """CLIP-EBC(ViT-B/16, NWPU 가중치) 비교 실행. 실행: python -m counting.run_clipebc crohd aihub"""
 import json
 import sys
+from functools import partial
 
+import cv2
 import numpy as np
 import torch
 
 import config
+from counting.point_model import LONG_SIDES   # 다른 모델과 같은 입력 크기로 재기 위함
 from counting.runner import run
 
 MODELS = config.ROOT.parent / "models"   # 공식 코드와 가중치는 레포 옆 폴더에 둠
@@ -32,7 +35,10 @@ model.load_state_dict(torch.load(WEIGHT, map_location="cpu"))
 model = model.cuda().eval()
 
 
-def predict(image: np.ndarray) -> np.ndarray:
+def predict(image: np.ndarray, long_side: int | None) -> np.ndarray:
+    scale = min(1.0, long_side / max(image.shape[:2])) if long_side else 1.0
+    if scale < 1:
+        image = cv2.resize(image, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
     rgb = torch.from_numpy(image[:, :, ::-1].copy()).cuda()
     x = (rgb.permute(2, 0, 1)[None].float() / 255 - MEAN) / STD
     density = sliding_window_predict(model, x, WINDOW, WINDOW)
@@ -40,4 +46,6 @@ def predict(image: np.ndarray) -> np.ndarray:
 
 
 for dataset in sys.argv[1:]:
-    run("CLIP-EBC", dataset, "density", predict)
+    for long_side in LONG_SIDES:
+        name = f"CLIP-EBC-{long_side}" if long_side else "CLIP-EBC"
+        run(name, dataset, "density", partial(predict, long_side=long_side))
