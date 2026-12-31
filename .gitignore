@@ -11,3 +11,6 @@ __pycache__/
 *.pt
 *.pth
 *.onnx
+
+# 모델 비교 결과
+results/
