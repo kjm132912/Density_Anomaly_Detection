@@ -21,3 +21,8 @@ FINETUNE_VAL_EVERY = 5      # 최종 시험용을 뺀 영상 5개 중 1개는 �
 # 학습·검증 장수는 NWPU와 같게 맞춘다. 두 모델의 공식 학습 코드가 이 장수가 아니면 멈춘다
 FINETUNE_SIZES = {"train": 3109, "val": 500, "test": 500}
 FINETUNE_LONG_SIDE = 1280   # 1차 비교에서 두 모델 모두 원본보다 1280 이하가 더 정확했음
+
+MOTION_METHOD = "DIS-MEDIUM"
+MOTION_LONG_SIDE = 960
+MOTION_SECONDS = 0.12       # 비교할 두 장면의 시간 간격. 카메라마다 초당 장수가 달라 초로 정한다
+MOTION_MIN_PEOPLE = 1       # 구역 인원이 이보다 적으면 움직임 특징을 비워 둔다
