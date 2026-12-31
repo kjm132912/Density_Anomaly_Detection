@@ -69,3 +69,15 @@ AI Hub 71368 (300장)
 
 - 두 데이터 모두 원본 크기가 가장 정확했고, 입력을 줄일수록 더 적게 셌다. 속도는 크기에 따라 거의 달라지지 않았다(6.4~7.7ms).
 - DM-Count-960과 비교하면 원본 크기 YOLO26n이 조금 빠르지만(약 6ms 대 8ms), MAE는 CroHD에서 102.2 대 14.1, AI Hub에서 24.5 대 15.8로 더 크다.
+
+## 2. 군중 계수 미세조정
+
+### CLIP-EBC 1바퀴 시간 측정 (2026-12-31)
+- 목적: 본 학습 전에 1바퀴 시간과 동작 확인
+- 장비: GPU 서버(L40S), 환경 `DAD_clipebc`
+- 코드: `~/work/BJE/models/CLIP-EBC` 복사본(`~/work/KYR/models/CLIP-EBC`). 시작 가중치를 지정하는 `--init_weight` 인자를 `trainer.py`에 추가
+- 시작 가중치: NWPU `best_mae.pth`. 데이터: AI Hub 학습 3,109장, 검증 500장(긴 변 1280)
+- 설정: 입력 224, batch 16, `num_crops` 2, amp, loss `dmcount`, 학습률 1e-5, warmup 0, sliding window 224
+- 결과: 학습 82초, 검증 26초, 전체 1분 55초(시작·저장 포함). 최대 GPU 메모리 4,347 MiB(`nvidia-smi` 2초 간격)
+- 검증 점수(1바퀴 후): MAE 8.06, RMSE 13.04. 미세조정 전 점수는 아직 재지 않아 좋아졌는지는 알 수 없음
+- 체크포인트 폴더는 이름 끝에 `_timetest`를 붙여 둠(본 학습이 이어받지 않게)
