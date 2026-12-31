@@ -3,6 +3,7 @@
 공식 코드(https://github.com/cvlab-stonybrook/DM-Count)와 가중치는 ~/models/DM-Count 에 둔다.
 """
 import sys
+from functools import partial
 from pathlib import Path
 
 import cv2
@@ -10,6 +11,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
+from counting.point_model import LONG_SIDES   # 다른 모델과 같은 입력 크기로 재기 위함
 from counting.runner import run
 
 REPO = Path.home() / "models/DM-Count"
@@ -29,7 +31,10 @@ STD = torch.tensor([0.229, 0.224, 0.225], device=device).view(1, 3, 1, 1)
 
 
 @torch.no_grad()
-def predict(image: np.ndarray) -> np.ndarray:
+def predict(image: np.ndarray, long_side: int | None) -> np.ndarray:
+    scale = min(1.0, long_side / max(image.shape[:2])) if long_side else 1.0
+    if scale < 1:
+        image = cv2.resize(image, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
     height, width = image.shape[:2]
     rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
     x = torch.from_numpy(rgb).to(device).permute(2, 0, 1).unsqueeze(0).float() / 255
@@ -40,4 +45,6 @@ def predict(image: np.ndarray) -> np.ndarray:
 
 
 for dataset in sys.argv[1:]:
-    run("DM-Count", dataset, "density", predict)
+    for long_side in LONG_SIDES:
+        name = f"DM-Count-{long_side}" if long_side else "DM-Count"
+        run(name, dataset, "density", partial(predict, long_side=long_side))
